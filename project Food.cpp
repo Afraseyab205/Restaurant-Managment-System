@@ -3,8 +3,6 @@
 #include <string> 
 #include <iomanip>
 #include <cstdlib>
-#include <cmath>
-#include <sstream>
 using namespace std;
 
 // Global constants
@@ -14,10 +12,6 @@ const int COL = 4;
 // Function prototype
 void mainMenu(int[FOOD]);
 void menuView(string[][COL], int&);
-void saveMenu(string[][COL], int);
-void printMenu(string[][COL], int, string);
-void clearScreen();
-void pauseScreen();
 
 void managerView(string[][COL], int);
 void menuUpdate(string[][COL], int);
@@ -74,16 +68,16 @@ void mainMenu(int popularFood[FOOD]){
 	
 		if (choice == 1){								
 			cout << endl << endl;										
-			pauseScreen();								
-			clearScreen();
+			system("pause");								
+			system("CLS");
 			managerView(nameFoodPrice, num_food);				
 
 		}
 			
 		if (choice == 2){										
 			cout << endl << endl;	
-			pauseScreen();										
-			clearScreen();
+			system("pause");										
+			system("CLS");
 			menuView(nameFoodPrice, num_food);					
 			customerView(nameFoodPrice, num_food, popularFood); 
 
@@ -116,14 +110,14 @@ void managerView(string nameFoodPrice[][COL], int num_food){
 		if(managerChoice == 1){								
 			cin.ignore();
 			cout << endl << endl;
-			pauseScreen();								
-			clearScreen();
+			system("pause");								
+			system("CLS");
 			menuUpdate(nameFoodPrice, num_food);				
 		}
 		else{
 			cout << endl << endl;
-			pauseScreen();								
-			clearScreen();
+			system("pause");								
+			system("CLS");
 			menuView(nameFoodPrice, num_food);				
 			priceUpdate(nameFoodPrice, num_food);				
 		}
@@ -131,94 +125,34 @@ void managerView(string nameFoodPrice[][COL], int num_food){
 	
 }
 
-// Clear the screen on both Windows and Linux
-void clearScreen(){
-#ifdef _WIN32
-	system("cls");
-#else
-	system("clear");
-#endif
-}
-
-// Wait for a key press on both Windows and Linux
-void pauseScreen(){
-#ifdef _WIN32
-	system("pause");
-#else
-	system("bash -c 'read -n 1 -s -r -p \"Press any key to continue...\"'");
-#endif
-}
-
-// Load the menu from the file. Each line is: name<TAB>price<TAB>delivery time<SPACE>stock
 void menuView(string nameFoodPrice[][COL], int &num_food){	
-	
-	num_food = 0;
 	
 	ifstream inFile;								
 	inFile.open("MenuFood.txt");	
 	
-	if (!inFile){
-		cout << "Error when opening the file " << endl;
-		return;
-	}
+	if (inFile){								
+		
+		int i = 0;								
+		
+	while (inFile){
+		
+		int j = 0;								
 	
-	string line;
-	
-	while (num_food < FOOD && getline(inFile, line)){
-		
-		size_t start = line.find_first_not_of(" \t\r");
-		if (start == string::npos){					// skip blank lines
-			continue;
-		}
-		
-		istringstream row(line.substr(start));
-		string name, price, delivery, stock;
-		
-		getline(row, name, '\t');
-		getline(row, price, '\t');
-		row >> delivery >> stock;
-		
-		if (!row){									// skip incomplete lines
-			continue;
-		}
-		
-		nameFoodPrice[num_food][0] = name;
-		nameFoodPrice[num_food][1] = price;
-		nameFoodPrice[num_food][2] = delivery;
-		nameFoodPrice[num_food][3] = stock;
-		num_food++;
-	}
-}
+		getline(inFile, nameFoodPrice[i][j], '\t');			
+		getline(inFile, nameFoodPrice[i][j+1], '\t');		
+		getline(inFile, nameFoodPrice[i][j+2], ' ');	
+		getline(inFile, nameFoodPrice[i][j+3]);				
+		i++;												
+		num_food++;											
 
-// Write the whole menu back to the file
-void saveMenu(string nameFoodPrice[][COL], int num_food){
-	
-	ofstream outFile;
-	outFile.open("TempMenuFood.txt");
-	
-	for (int i = 0; i < num_food; i++){
-		outFile << ' ' << nameFoodPrice[i][0] << '\t' << nameFoodPrice[i][1] << '\t'
-		<< nameFoodPrice[i][2] << ' ' << nameFoodPrice[i][3] << '\n';
+		inFile.ignore();
+		}	
+		
 	}
-	
-	outFile.close();
-	
-	if (!outFile){									// keep the old menu if writing failed
-		cout << "Error when saving the menu " << endl;
-		return;
-	}
-	
-	remove("MenuFood.txt");
-	rename("TempMenuFood.txt", "MenuFood.txt");
-}
-
-// Display the name and price of every food
-void printMenu(string nameFoodPrice[][COL], int num_food, string currency){
-	
-	for (int x = 0; x < num_food; x++){
-		cout << "Food " << x + 1 << ": " << nameFoodPrice[x][0] << "\t\t"
-		<< currency << " " << nameFoodPrice[x][1] << endl;
-	}
+	else{
+		cout << "Error when opening the file " << endl;		
+		}		
+		
 }
 
 void menuUpdate(string nameFoodPrice[][COL], int num_food){
@@ -232,11 +166,28 @@ void menuUpdate(string nameFoodPrice[][COL], int num_food){
 	ofstream outFile;									
 	outFile.open("MenuFood.txt", ios_base::app);			// append
 	
-	menuView(nameFoodPrice, num_food);						// count the foods already in the menu
-	
-	if (num_food >= FOOD){
-		cout << "The menu is full! Maximum number of foods is " << FOOD << endl;
-		return;
+	for (int i = 0; i < num_food; i++){					
+		
+		for (int j = 0; j < COL; j++){ 					
+			if(j == 1){										
+				outFile << '\t';							
+				outFile << nameFoodPrice[i][j];				
+			}
+			
+			else if(j == 2){
+				outFile << '\t';
+				outFile << nameFoodPrice[i][j];				// Write the price of food into file
+			}
+			
+			else if (j == 3){	
+				outFile << ' ';
+				outFile << nameFoodPrice[i][j];				// Write the delivery time of food into file
+			}
+			else{
+				outFile << ' ' << nameFoodPrice[i][j];		// Write the stock of food into file
+			}
+		} 
+		outFile << '\n';									// move to next line
 	}
 		
 	do{
@@ -285,12 +236,6 @@ void menuUpdate(string nameFoodPrice[][COL], int num_food){
 		}
 		
 	cin.ignore();
-	num_food++;
-	
-	if (num_food >= FOOD && (choice == 'Y' || choice == 'y')){
-		cout << "The menu is full! Maximum number of foods is " << FOOD << endl;
-		choice = 'N';
-	}
 		
 	} while (choice == 'Y' || choice == 'y');
 	
@@ -299,11 +244,6 @@ void menuUpdate(string nameFoodPrice[][COL], int num_food){
 
 void priceUpdate(string nameFoodPrice[][COL], int num_food){	
 
-	if (num_food == 0){
-		cout << "The menu is empty! Please add some food first." << endl;
-		return;
-	}
-	
 	cout << "--------------------------------------------------" << endl;			// Display the food menu
 	cout<<"          _____\n";
     cout<<"         /     \\   ____   ____    __ __\n";
@@ -312,7 +252,29 @@ void priceUpdate(string nameFoodPrice[][COL], int num_food){
     cout<<"       \\____|____/\\____>____|____|_____|\n\n";
 	cout << "--------------------------------------------------" << endl;
 	
-	printMenu(nameFoodPrice, num_food, "Rupees");
+		for (int x = 0; x < num_food; x++){
+			cout << "Food " << x + 1 << ": ";
+			
+			for (int y = 0; y < COL - 2; y++){
+			
+			cout <<	nameFoodPrice[x][y] << "\t\t";
+		
+			if (y = 1){
+				
+				if (x < 3){	
+				cout << "Rupees " << nameFoodPrice[x][y];
+				}
+				
+				else{
+					cout << "\tRupees " << nameFoodPrice[x][y];
+				}
+			}
+		
+		cout << endl;
+			}
+		
+		}
+		
 	cout << endl;
 
 	int updateChoice;															
@@ -333,7 +295,7 @@ void priceUpdate(string nameFoodPrice[][COL], int num_food){
 	while (updatePrice < 1 || updatePrice > 1000){								
 		
 		cout << "The price of the dish must be updated in the range from " 			
-		<< "RM 1 to RM 1000 " << endl; 
+		<< "RM 4 to RM 30 " << endl; 
 		cout << "Please update the price of the dish again: RM ";
 		cin >> updatePrice;														
 		cout << endl;
@@ -341,10 +303,52 @@ void priceUpdate(string nameFoodPrice[][COL], int num_food){
 	
 	updateChoice--;																	
 		
-	ostringstream newPrice;
-	newPrice << setprecision(2) << fixed << updatePrice;
-	nameFoodPrice[updateChoice][1] = newPrice.str();
-	saveMenu(nameFoodPrice, num_food);
+	ifstream inFile;															
+	inFile.open("MenuFood.txt");
+	
+	ofstream outFile;															
+	outFile.open("TempMenuFood.txt");
+	
+	if (inFile){
+		
+		int i = 0;
+		
+	while (inFile){
+		
+		int j = 0;
+	
+		getline(inFile, nameFoodPrice[i][j], '\t');								
+		getline(inFile, nameFoodPrice[i][j+1], '\t');
+		getline(inFile, nameFoodPrice[i][j+2], ' ');
+		getline(inFile, nameFoodPrice[i][j+3]);
+		
+		outFile << setprecision(2) << fixed << showpoint;
+		if (updateChoice == i){																	
+			outFile << ' ' << nameFoodPrice[i][j] << '\t'
+			<< updatePrice << '\t' << nameFoodPrice[i][j+2] << ' ' << nameFoodPrice[i][j+3] << '\n';
+			}																						
+			
+		else{
+			outFile << ' ' << nameFoodPrice[i][j];										
+			outFile << '\t' << nameFoodPrice[i][j+1] << '\t' << nameFoodPrice[i][j+2] 
+			<< ' ' << nameFoodPrice[i][j+3] << '\n';
+			}
+			
+		i++;
+		
+		inFile.ignore();
+		}	
+			
+	}
+	
+	else{
+		cout << "Error when opening the file..." << endl;						
+		}
+
+	inFile.close();																
+	outFile.close();
+	remove("MenuFood.txt");														
+	rename("TempMenuFood.txt", "MenuFood.txt");									
 	
 	cout << "Update Successfully! Kindly check the updated menu " << endl;			
 }
@@ -394,11 +398,6 @@ int deliveryTime(string nameFoodPrice[][COL], int arrFoodChoice, int estimatedTi
 
 void customerView(string nameFoodPrice[][COL], int num_food, int popularFood[FOOD]){
 	
-	if (num_food == 0){
-		cout << "Sorry, the menu is empty! Please ask the manager to add some food." << endl;
-		return;
-	}
-	
 	char orderFoodChoice;								
 	
 	cout << "--------------------------------------------------" << endl;			
@@ -409,7 +408,28 @@ void customerView(string nameFoodPrice[][COL], int num_food, int popularFood[FOO
     cout<<"       \\____|____/\\____>____|____|_____|\n\n";
 	cout << "--------------------------------------------------" << endl;
 	
-	printMenu(nameFoodPrice, num_food, "RM");
+		for (int x = 0; x < num_food; x++){
+			cout << "Food " << x + 1 << ": ";
+			
+			for (int y = 0; y < COL - 2; y++){
+			
+			cout <<	nameFoodPrice[x][y] << "\t\t";
+		
+			if (y = 1){
+				
+				if (x < 3){	
+				cout << "RM " << nameFoodPrice[x][y];
+				}
+				
+				else{
+					cout << "\tRM " << nameFoodPrice[x][y];
+				}
+			}
+		
+		cout << endl;
+			}
+		
+		}
 	cout << endl << "Welcome! New Customer! :)" << endl;					
 	cout << "Would you like to make food order? (Y/N) " << endl;				
 	cout << "Press Y or to make food order or press N to exit. Your choice: ";	
@@ -472,6 +492,9 @@ void makeOrder(string nameFoodPrice[][COL], int num_food, int popularFood[FOOD])
 		cout << setprecision(2) << fixed << showpoint;
 		cout << "You order of food is " << nameFoodPrice[arrFoodChoice][0] << endl;	
 		
+		totalPay = totalPayments(nameFoodPrice, arrFoodChoice, orderPrice, newOrderPrice);				
+		totalDeliveryTime = deliveryTime(nameFoodPrice, arrFoodChoice, estimatedTime, newEstimatedTime);	
+		num_most_popular_dish = popularDish(nameFoodPrice, num_food, arrFoodChoice, popularFood);			
 		orderFlag = acceptOrder(nameFoodPrice, num_food, arrFoodChoice, stockFood);						
 	
 		if (orderFlag == true){										
@@ -480,15 +503,10 @@ void makeOrder(string nameFoodPrice[][COL], int num_food, int popularFood[FOOD])
 		
 		else{
 		cout << "Out of stock! You will be returned to main menu " << endl;	
-		pauseScreen();
-		clearScreen();				
+		system("pause");
+		system("CLS");				
 		mainMenu(popularFood);			
-		return;
 		}
-		
-		totalPay = totalPayments(nameFoodPrice, arrFoodChoice, orderPrice, newOrderPrice);				
-		totalDeliveryTime = deliveryTime(nameFoodPrice, arrFoodChoice, estimatedTime, newEstimatedTime);	
-		num_most_popular_dish = popularDish(nameFoodPrice, num_food, arrFoodChoice, popularFood);			
 		
 		cout << "The total price is RM" << totalPay << endl << endl;		
 		cout << "Would you like to add more? (Y/N)" << endl;					
@@ -517,14 +535,8 @@ void makeOrder(string nameFoodPrice[][COL], int num_food, int popularFood[FOOD])
 		}
 		
 		cout << endl << endl;
-		pauseScreen();
-		clearScreen();													
-		
-		for (int i = 0; i < num_food; i++){							// save the remaining stock
-			nameFoodPrice[i][3] = to_string(stockFood[i]);
-		}
-		saveMenu(nameFoodPrice, num_food);
-		
+		system("pause");
+		system("CLS");													
 		payment(nameFoodPrice, num_food, totalPay, popularFood, num_customers, num_most_popular_dish);	
 }
 
@@ -536,7 +548,7 @@ void payment(string nameFoodPrice[][COL], int num_food, double totalPay, int pop
 	cout << "Please enter the amount of your payment: RM ";		
 	cin >> pay;
 	
-	while (fabs(pay - totalPay) >= 0.005){										
+	while (pay != totalPay){										
 		
 		cout << "Invalid amount! Please enter the exact amount of your payment: RM ";	
 		cin >> pay; 
@@ -549,8 +561,8 @@ void payment(string nameFoodPrice[][COL], int num_food, double totalPay, int pop
 	cout << "Please come again! :D " << endl;
 	
 	cout << endl << endl;
-	pauseScreen();
-	clearScreen();													
+	system("pause");
+	system("CLS");													
 	customerView(nameFoodPrice, num_food, popularFood);				
 	
 }
@@ -564,7 +576,7 @@ void totalSalesDay(double totalPay, double &sales){
 
 int popularDish(string nameFoodPrice[][COL], int num_food, int arrFoodChoice, int popularFood[FOOD]){	
 	
-	int mostPopular, numMostPopular = 0;				
+	int mostPopular, numMostPopular;				
 	
 	
 	popularFood[arrFoodChoice]++;						
